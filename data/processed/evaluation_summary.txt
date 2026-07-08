@@ -1,0 +1,54 @@
+==================================================
+      EVALUASI PERBANDINGAN METODE SENTIMEN      
+      (GROUND TRUTH: PENDAPAT MANUAL USER)      
+==================================================
+Jumlah Data Terlabeli Manual: 172
+
+--- EVALUASI METODE: AI (NVIDIA NIM) ---
+Akurasi / Keselarasan: 45.93%
+Cohen's Kappa: 0.1080 (Sangat lemah (Slight agreement))
+
+--- Laporan Klasifikasi ---
+              precision    recall  f1-score   support
+
+     negatif       0.25      0.38      0.30        16
+      netral       0.46      0.16      0.24        81
+     positif       0.50      0.80      0.62        75
+
+    accuracy                           0.46       172
+   macro avg       0.40      0.45      0.38       172
+weighted avg       0.46      0.46      0.41       172
+
+--- Confusion Matrix ---
+                Predicted_negatif  Predicted_netral  Predicted_positif
+Actual_negatif                  6                 6                  4
+Actual_netral                  12                13                 56
+Actual_positif                  6                 9                 60
+
+==================================================
+--- EVALUASI METODE: Lexicon-Based (InSet) ---
+Akurasi / Keselarasan: 30.81%
+Cohen's Kappa: -0.0086 (Tidak ada kesepakatan (No agreement))
+
+--- Laporan Klasifikasi ---
+              precision    recall  f1-score   support
+
+     negatif       0.07      0.31      0.12        16
+      netral       0.42      0.35      0.38        81
+     positif       0.54      0.27      0.36        75
+
+    accuracy                           0.31       172
+   macro avg       0.34      0.31      0.28       172
+weighted avg       0.44      0.31      0.34       172
+
+--- Confusion Matrix ---
+                Predicted_negatif  Predicted_netral  Predicted_positif
+Actual_negatif                  5                 9                  2
+Actual_netral                  38                28                 15
+Actual_positif                 25                30                 20
+
+==================================================
+--- KESIMPULAN PERBANDINGAN ---
+Akurasi AI: 45.93%
+Akurasi Lexicon: 30.81%
+Hasil: Metode AI lebih akurat dibandingkan Lexicon sebesar 15.12%

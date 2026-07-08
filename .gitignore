@@ -1,0 +1,89 @@
+# =============================================================
+#  .gitignore — Analisis Sentimen STKI
+# =============================================================
+
+# ── Virtual Environments ──────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+.env/
+
+# ── Environment Variables (rahasia!) ─────────────────────────
+.env
+.env.*
+*.env
+
+# ── Python Cache & Bytecode ───────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+
+# ── Distribution / Build ──────────────────────────────────────
+build/
+dist/
+*.egg-info/
+*.egg
+.eggs/
+MANIFEST
+
+# ── Testing & Coverage ───────────────────────────────────────
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+nosetests.xml
+coverage.xml
+*.coveragerc
+
+# ── Jupyter Notebook ──────────────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb
+
+# ── IDE & Editor ─────────────────────────────────────────────
+.vscode/
+.idea/
+*.suo
+*.user
+*.swp
+*.swo
+*~
+
+# ── OS Generated Files ───────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ── Logs ─────────────────────────────────────────────────────
+*.log
+logs/
+
+# ── Data / Output (opsional — hapus kalau ingin di-track) ────
+# data/raw/
+# data/processed/
+
+# ── Model & Pickle Files (bisa sangat besar) ─────────────────
+*.pkl
+*.pickle
+*.h5
+*.hdf5
+*.joblib
+*.pt
+*.pth
+
+# ── Dokumen & Laporan (tidak perlu masuk repo) ────────────────
+*.docx
+*.pptx
+*.xlsx
+*.pdf
+
+# ── Gambar output (generated, bukan asset statis) ─────────────
+chart.png
+daftarKomen.png
+dashboard.png

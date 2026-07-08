@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UAS STKI - Dashboard Analisis Sentimen</title>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar / Navigation -->
+        <aside class="sidebar" id="sidebar-nav">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fa-solid fa-chart-line logo-icon"></i>
+                    <span>UAS STKI</span>
+                </div>
+                <p class="subtitle">Analisis Sentimen YouTube</p>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a href="#" class="menu-item active" id="btn-menu-dashboard">
+                    <i class="fa-solid fa-gauge"></i> Dashboard
+                </a>
+                <a href="#visualisasi-sec" class="menu-item" id="btn-menu-charts">
+                    <i class="fa-solid fa-chart-pie"></i> Visualisasi Grafik
+                </a>
+                <a href="#comments-sec" class="menu-item" id="btn-menu-comments">
+                    <i class="fa-solid fa-comments"></i> Data Komentar
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <p>Oleh: Mahasiswa STKI</p>
+                <span class="version">Versi 1.1 (Manual Ground Truth)</span>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-title">
+                    <h1>Dashboard Perbandingan Sentimen</h1>
+                    <p>Mengevaluasi Kinerja AI (NVIDIA NIM Meta Llama 3.1) vs Lexicon-Based (InSet) Terhadap Ground Truth</p>
+                </div>
+            </header>
+
+            {% if error %}
+            <div class="error-container card" id="error-card">
+                <i class="fa-solid fa-circle-exclamation error-icon"></i>
+                <h2>Oops! Terjadi Masalah</h2>
+                <p>{{ error }}</p>
+            </div>
+            {% else %}
+            
+            <!-- Summary Stats Widgets -->
+            <section class="stats-grid">
+                <!-- Total Labeled -->
+                <div class="stat-card card" id="widget-total">
+                    <div class="stat-icon-wrapper total-icon">
+                        <i class="fa-solid fa-database"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Total Ground Truth</h3>
+                        <p class="stat-number">{{ total }}</p>
+                        <span class="stat-desc">Komentar terlabeli manual</span>
+                    </div>
+                </div>
+
+                <!-- AI Accuracy -->
+                <div class="stat-card card highlight-ai" id="widget-ai">
+                    <div class="stat-icon-wrapper ai-icon">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Akurasi AI (Meta Llama)</h3>
+                        <p class="stat-number">{{ ai_accuracy }}%</p>
+                        <span class="stat-desc">{{ ai_correct }} / {{ total }} Cocok</span>
+                        <!-- Progress Bar -->
+                        <div class="progress-bar-container">
+                            <div class="progress-bar ai-bar" style="width: {{ ai_accuracy }}%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lexicon Accuracy -->
+                <div class="stat-card card highlight-lex" id="widget-lex">
+                    <div class="stat-icon-wrapper lex-icon">
+                        <i class="fa-solid fa-book-open"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Akurasi Lexicon (InSet)</h3>
+                        <p class="stat-number">{{ lex_accuracy }}%</p>
+                        <span class="stat-desc">{{ lex_correct }} / {{ total }} Cocok</span>
+                        <!-- Progress Bar -->
+                        <div class="progress-bar-container">
+                            <div class="progress-bar lex-bar" style="width: {{ lex_accuracy }}%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Charts Section -->
+            <section class="charts-section" id="visualisasi-sec">
+                <h2 class="section-title"><i class="fa-solid fa-images"></i> Visualisasi Hasil Analisis</h2>
+                <div class="charts-grid">
+                    {% if dist_exists %}
+                    <div class="chart-card card" id="chart-distribution-card">
+                        <h3>Perbandingan Distribusi Sentimen</h3>
+                        <div class="chart-img-container">
+                            <img src="/charts/sentiment_distribution.png?t=1" alt="Grafik Distribusi Sentimen" class="chart-img">
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if cm_exists %}
+                    <div class="chart-card card" id="chart-confusion-card">
+                        <h3>Confusion Matrix terhadap Ground Truth</h3>
+                        <div class="chart-img-container">
+                            <img src="/charts/confusion_matrix.png?t=1" alt="Grafik Confusion Matrix" class="chart-img">
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
+
+            <!-- Data Table Section -->
+            <section class="data-section" id="comments-sec">
+                <h2 class="section-title"><i class="fa-solid fa-list-check"></i> Daftar Komentar & Hasil Prediksi</h2>
+                
+                <!-- Controls & Filters -->
+                <div class="controls-card card" id="filter-controls-card">
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" id="search-input" placeholder="Cari teks komentar atau author...">
+                    </div>
+                    
+                    <div class="filter-dropdowns">
+                        <div class="select-wrapper">
+                            <label for="sentiment-select">Ground Truth:</label>
+                            <select id="sentiment-select">
+                                <option value="all">Semua Sentimen</option>
+                                <option value="positif">Positif</option>
+                                <option value="negatif">Negatif</option>
+                                <option value="netral">Netral</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabs for correctness filtering -->
+                <div class="tabs-container" id="tabs-container">
+                    <button class="tab-btn active" data-filter="all" id="tab-all">Semua Data</button>
+                    <button class="tab-btn" data-filter="ai-correct" id="tab-ai-correct"><i class="fa-solid fa-square-check text-success"></i> AI Benar</button>
+                    <button class="tab-btn" data-filter="ai-incorrect" id="tab-ai-incorrect"><i class="fa-solid fa-square-xmark text-danger"></i> AI Salah</button>
+                    <button class="tab-btn" data-filter="lex-correct" id="tab-lex-correct"><i class="fa-solid fa-square-check text-success"></i> Lexicon Benar</button>
+                    <button class="tab-btn" data-filter="lex-incorrect" id="tab-lex-incorrect"><i class="fa-solid fa-square-xmark text-danger"></i> Lexicon Salah</button>
+                </div>
+
+                <!-- Comments Grid -->
+                <div class="comments-grid" id="comments-container">
+                    {% for c in comments %}
+                    <div class="comment-card card {% if c.ai_correct and c.lex_correct %}double-match{% elif c.ai_correct %}ai-match{% elif c.lex_correct %}lex-match{% else %}mismatch{% endif %}" 
+                         data-text="{{ c.text | lower }} {{ c.author | lower }}"
+                         data-manual="{{ c.manual_label }}"
+                         data-ai-correct="{{ c.ai_correct }}"
+                         data-lex-correct="{{ c.lex_correct }}">
+                        
+                        <div class="comment-card-header">
+                            <span class="comment-author"><i class="fa-solid fa-user-circle"></i> {{ c.author }}</span>
+                            <span class="comment-likes"><i class="fa-solid fa-thumbs-up"></i> {{ c.like_count }}</span>
+                        </div>
+                        
+                        <p class="comment-text">"{{ c.text }}"</p>
+                        
+                        <div class="badges-row">
+                            <!-- Ground Truth -->
+                            <div class="badge badge-manual">
+                                <span class="badge-title">Anda</span>
+                                <span class="badge-value val-{{ c.manual_label }}">{{ c.manual_label | upper }}</span>
+                            </div>
+
+                            <!-- AI Label -->
+                            <div class="badge badge-ai {% if c.ai_correct %}badge-success{% else %}badge-error{% endif %}">
+                                <span class="badge-title">AI</span>
+                                <span class="badge-value val-{{ c.ai_label }}">
+                                    {{ c.ai_label | upper }}
+                                    {% if c.ai_correct %}
+                                    <i class="fa-solid fa-check-circle badge-icon"></i>
+                                    {% else %}
+                                    <i class="fa-solid fa-times-circle badge-icon"></i>
+                                    {% endif %}
+                                </span>
+                            </div>
+
+                            <!-- Lexicon Label -->
+                            <div class="badge badge-lex {% if c.lex_correct %}badge-success{% else %}badge-error{% endif %}">
+                                <span class="badge-title">Lexicon</span>
+                                <span class="badge-value val-{{ c.lexicon_label }}">
+                                    {{ c.lexicon_label | upper }}
+                                    {% if c.lex_correct %}
+                                    <i class="fa-solid fa-check-circle badge-icon"></i>
+                                    {% else %}
+                                    <i class="fa-solid fa-times-circle badge-icon"></i>
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="no-data-found card hidden" id="no-data-card">
+                    <i class="fa-solid fa-magnifying-glass-minus no-data-icon"></i>
+                    <h3>Komentar tidak ditemukan</h3>
+                    <p>Coba sesuaikan kata kunci pencarian atau filter Anda.</p>
+                </div>
+            </section>
+            {% endif %}
+        </main>
+    </div>
+
+    <!-- Interactive JS scripting for filter/search -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const searchInput = document.getElementById('search-input');
+            const sentimentSelect = document.getElementById('sentiment-select');
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const commentCards = document.querySelectorAll('.comment-card');
+            const noDataCard = document.getElementById('no-data-card');
+            
+            let activeTabFilter = 'all';
+
+            const filterComments = () => {
+                const searchText = searchInput.value.toLowerCase().strip ? searchInput.value.toLowerCase().trim() : searchInput.value.toLowerCase();
+                const selectedSentiment = sentimentSelect.value;
+                let visibleCount = 0;
+
+                commentCards.forEach(card => {
+                    const cardText = card.getAttribute('data-text');
+                    const manualSentiment = card.getAttribute('data-manual');
+                    const aiCorrect = card.getAttribute('data-ai-correct') === 'True';
+                    const lexCorrect = card.getAttribute('data-lex-correct') === 'True';
+
+                    // 1. Search text filter
+                    const matchesSearch = cardText.includes(searchText);
+
+                    // 2. Sentiment filter
+                    const matchesSentiment = selectedSentiment === 'all' || manualSentiment === selectedSentiment;
+
+                    // 3. Tab (correctness) filter
+                    let matchesTab = true;
+                    if (activeTabFilter === 'ai-correct') {
+                        matchesTab = aiCorrect;
+                    } else if (activeTabFilter === 'ai-incorrect') {
+                        matchesTab = !aiCorrect;
+                    } else if (activeTabFilter === 'lex-correct') {
+                        matchesTab = lexCorrect;
+                    } else if (activeTabFilter === 'lex-incorrect') {
+                        matchesTab = !lexCorrect;
+                    }
+
+                    if (matchesSearch && matchesSentiment && matchesTab) {
+                        card.classList.remove('hidden');
+                        visibleCount++;
+                    } else {
+                        card.classList.add('hidden');
+                    }
+                });
+
+                if (visibleCount === 0) {
+                    noDataCard.classList.remove('hidden');
+                } else {
+                    noDataCard.classList.add('hidden');
+                }
+            };
+
+            // Search input listener
+            searchInput.addEventListener('input', filterComments);
+            
+            // Sentiment select listener
+            sentimentSelect.addEventListener('change', filterComments);
+
+            // Tab button listeners
+            tabButtons.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    tabButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    activeTabFilter = btn.getAttribute('data-filter');
+                    filterComments();
+                });
+            });
+        });
+    </script>
+</body>
+</html>
